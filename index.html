@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CAS 101 | Spring 2027 | Section 04</title>
+
+  <style>
+    :root{
+      --ink:#111111;
+      --muted:#8d8d8d;
+      --line:#dedede;
+      --card-line:#cfcfcf;
+      --soft:#f4f4f4;
+      --paper:#ffffff;
+      --page:820px;
+      --radius:12px;
+
+      --date:#ef5547;
+
+      --topic:#48b968;
+      --topic-soft:#e9f6ed;
+
+      --read:#33a8ea;
+      --read-soft:#e8f4fc;
+    }
+
+    *{
+      box-sizing:border-box;
+    }
+
+    html,
+    body{
+      margin:0;
+      min-height:100%;
+      background:#ffffff;
+      color:var(--ink);
+      font-family:Inter, ui-sans-serif, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body{
+      padding:72px 24px 96px;
+    }
+
+    .schedule-page{
+      width:min(100%, var(--page));
+      margin:0 auto;
+    }
+
+    .schedule-header{
+      padding:0 48px 72px;
+      text-align:center;
+    }
+
+    .schedule-title{
+      max-width:620px;
+      margin:0 auto;
+      font-size:clamp(38px, 6vw, 58px);
+      line-height:1.02;
+      letter-spacing:-.05em;
+      font-weight:800;
+    }
+
+    .schedule-term{
+      margin:18px 0 0;
+      font-size:15px;
+      line-height:1.4;
+      font-weight:750;
+    }
+
+    .schedule-stack{
+      display:grid;
+      gap:24px;
+    }
+
+    .week-card{
+      overflow:hidden;
+      border:1px solid var(--card-line);
+      border-radius:var(--radius);
+      background:var(--paper);
+    }
+
+    .week-header{
+      min-height:64px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:16px 24px;
+      border-bottom:1px solid var(--line);
+      background:var(--soft);
+      text-align:center;
+    }
+
+    .week-heading{
+      margin:0;
+      color:#666;
+      font-size:16px;
+      line-height:1.3;
+      letter-spacing:-.02em;
+      font-weight:750;
+    }
+
+    .day{
+      padding:34px 42px 26px;
+      background:#fff;
+    }
+
+    .day + .day{
+      border-top:1px solid var(--card-line);
+    }
+
+    .day-heading{
+      padding-bottom:20px;
+      border-bottom:2px dotted #d0d0d0;
+    }
+
+    .day-name{
+      margin:0;
+      font-size:32px;
+      line-height:1.02;
+      letter-spacing:-.04em;
+      font-weight:800;
+    }
+
+    .day-date{
+      margin:6px 0 0;
+      color:var(--date);
+      font-size:14px;
+      line-height:1.3;
+      font-weight:750;
+    }
+
+    .day-items{
+      margin:0;
+    }
+
+    .schedule-item{
+      min-height:76px;
+      display:grid;
+      grid-template-columns:minmax(0, 1fr) auto;
+      align-items:center;
+      gap:24px;
+      padding:19px 0;
+    }
+
+    .schedule-item + .schedule-item{
+      border-top:2px dotted #d0d0d0;
+    }
+
+    .item-title{
+      margin:0;
+      color:#222;
+      font-size:16px;
+      line-height:1.45;
+      font-weight:700;
+    }
+
+    .event-pill{
+      width:max-content;
+      min-width:0;
+      height:36px;
+      padding:0 16px;
+      border:0;
+      border-radius:999px;
+      display:inline-grid;
+      grid-template-columns:18px max-content;
+      align-items:center;
+      justify-content:center;
+      column-gap:8px;
+      white-space:nowrap;
+      font-size:12px;
+      line-height:1;
+      font-weight:750;
+    }
+
+    .event-icon{
+      width:18px;
+      height:18px;
+      display:block;
+      color:inherit;
+      fill:currentColor;
+      justify-self:center;
+    }
+
+
+    .event-pill,
+    .event-pill *{
+      color:inherit;
+    }
+
+    .event-pill .event-icon,
+    .event-pill .event-icon path{
+      fill:currentColor;
+    }
+
+    .event-topic{
+      color:var(--topic);
+      background:var(--topic-soft);
+    }
+
+    .event-read{
+      color:var(--read);
+      background:var(--read-soft);
+    }
+
+
+
+    .event-movie{
+      color:#f39a4e;
+      background:#fff0e6;
+    }
+
+    .event-exam{
+      color:#6f39f5;
+      background:#efe7ff;
+    }
+
+    .event-due{
+      color:#ef5a4c;
+      background:#fdebea;
+    }
+
+    .item-main{
+      min-width:0;
+      display:flex;
+      flex-wrap:wrap;
+      align-items:baseline;
+      gap:8px 26px;
+    }
+
+    .item-note{
+      margin:0;
+      color:#8d8d8d;
+      font-size:14px;
+      line-height:1.45;
+      font-style:italic;
+      font-weight:500;
+    }
+
+    .recess-week{
+      position:relative;
+      isolation:isolate;
+      background:#fff;
+    }
+
+    .recess-week .week-header{
+      position:relative;
+      z-index:4;
+      background:var(--soft);
+    }
+
+    .recess-week .day{
+      position:relative;
+      z-index:2;
+      background:transparent;
+    }
+
+    .recess-leaf-scene{
+      position:absolute;
+      left:0;
+      right:0;
+      top:65px;
+      bottom:0;
+      overflow:hidden;
+      pointer-events:none;
+      z-index:1;
+    }
+
+    .leaf{
+      position:absolute;
+      top:-52px;
+      left:var(--start, 10%);
+      width:30px;
+      height:24px;
+      opacity:0;
+      border-radius:3px 100% 3px 100%;
+      background:var(--leaf-color, #d77c41);
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+      transform:translate3d(0, 0, 0) rotate(30deg) scale(var(--scale, 1));
+      transform-origin:28% 52%;
+      animation:leafLoop var(--duration, 16s) linear infinite;
+      animation-delay:var(--delay, 0s);
+      filter:saturate(1.05);
+      will-change:transform, opacity;
+    }
+
+    .leaf::before{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:3px;
+      width:2px;
+      height:68%;
+      border-radius:999px;
+      background:rgba(255,255,255,.42);
+      transform:translateX(-50%) rotate(-34deg);
+      transform-origin:top center;
+    }
+
+    .leaf::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      border-radius:3px 100% 3px 100%;
+      background:linear-gradient(135deg, rgba(255,255,255,.24), rgba(255,255,255,0) 55%);
+      opacity:.8;
+    }
+
+    .leaf-pile{
+      position:absolute;
+      bottom:0;
+      height:74px;
+      opacity:0;
+      animation:leafPileLoop 16s linear infinite;
+    }
+
+    .leaf-pile span{
+      position:absolute;
+      bottom:var(--bottom, 0px);
+      width:34px;
+      height:20px;
+      border-radius:3px 100% 3px 100%;
+      background:var(--leaf-color, #d77c41);
+      transform:rotate(var(--rot, 0deg));
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+    }
+
+    .pile-left{
+      left:46px;
+      width:212px;
+    }
+
+    .pile-center{
+      left:50%;
+      transform:translateX(-50%);
+      width:186px;
+      animation-delay:-.5s;
+    }
+
+    .pile-right{
+      right:60px;
+      width:184px;
+      animation-delay:-1.1s;
+    }
+
+    .wind-swoosh{
+      position:absolute;
+      left:-240px;
+      width:220px;
+      height:3px;
+      border-radius:999px;
+      opacity:0;
+      background:linear-gradient(90deg, rgba(240,189,138,0), rgba(240,189,138,.78), rgba(240,189,138,0));
+      animation:windSweep 16s ease-in-out infinite;
+    }
+
+    .swoosh-1{
+      top:28%;
+      animation-delay:0s;
+    }
+
+    .swoosh-2{
+      top:46%;
+      width:132px;
+      animation-delay:.12s;
+    }
+
+    .swoosh-3{
+      top:65%;
+      width:154px;
+      animation-delay:.24s;
+    }
+
+    @keyframes leafLoop{
+      0%{
+        opacity:0;
+        transform:translate3d(0, -18px, 0) rotate(-24deg) scale(var(--scale, 1));
+      }
+      5%{
+        opacity:.88;
+      }
+      10%{
+        transform:translate3d(calc(var(--drift, 40px) * .22), 92px, 0) rotate(52deg) scale(var(--scale, 1));
+      }
+      22%{
+        transform:translate3d(calc(var(--drift, 40px) * -.14), 240px, 0) rotate(142deg) scale(var(--scale, 1));
+        opacity:.94;
+      }
+      36%{
+        transform:translate3d(calc(var(--drift, 40px) * .3), 430px, 0) rotate(94deg) scale(var(--scale, 1));
+      }
+      50%{
+        transform:translate3d(calc(var(--drift, 40px) * -.24), 640px, 0) rotate(226deg) scale(var(--scale, 1));
+      }
+      64%{
+        transform:translate3d(calc(var(--drift, 40px) * .42), 900px, 0) rotate(326deg) scale(var(--scale, 1));
+        opacity:.98;
+      }
+      72%{
+        transform:translate3d(calc(var(--pile-x, 0px) - 8px), 1000px, 0) rotate(350deg) scale(var(--scale, 1));
+        opacity:.98;
+      }
+      80%{
+        transform:translate3d(calc(var(--pile-x, 0px) + 4px), 1010px, 0) rotate(360deg) scale(var(--scale, 1));
+        opacity:.98;
+      }
+      88%{
+        transform:translate3d(calc(var(--pile-x, 0px) + 2px), 1008px, 0) rotate(364deg) scale(var(--scale, 1));
+        opacity:.98;
+      }
+      100%{
+        transform:translate3d(calc(var(--pile-x, 0px) + 1180px), 902px, 0) rotate(476deg) scale(var(--scale, 1));
+        opacity:0;
+      }
+    }
+
+    @keyframes leafPileLoop{
+      0%, 60%{
+        opacity:0;
+        transform:translateX(0) translateY(0);
+      }
+      68%{
+        opacity:.88;
+        transform:translateX(0) translateY(0);
+      }
+      80%, 88%{
+        opacity:.98;
+        transform:translateX(0) translateY(0);
+      }
+      100%{
+        opacity:0;
+        transform:translateX(560px) translateY(-8px);
+      }
+    }
+
+    @keyframes windSweep{
+      0%, 78%{
+        opacity:0;
+        transform:translateX(0);
+      }
+      82%{
+        opacity:.44;
+      }
+      100%{
+        opacity:0;
+        transform:translateX(1460px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .leaf,
+      .leaf-pile,
+      .wind-swoosh{
+        animation:none !important;
+      }
+
+      .leaf,
+      .leaf-pile,
+      .wind-swoosh{
+        opacity:.12;
+      }
+    }
+
+
+    @media(max-width:760px){
+      body{
+        padding:42px 14px 64px;
+      }
+
+      .schedule-header{
+        padding:0 8px 48px;
+      }
+
+      .schedule-title{
+        font-size:clamp(38px, 12vw, 52px);
+      }
+
+      .week-header{
+        min-height:58px;
+        padding:14px 18px;
+      }
+
+      .week-heading{
+        font-size:14px;
+      }
+
+      .day{
+        padding:28px 22px 22px;
+      }
+
+      .day-name{
+        font-size:29px;
+      }
+
+      .schedule-item{
+        grid-template-columns:1fr;
+        align-items:start;
+        gap:12px;
+      }
+
+      .event-pill{
+        justify-self:start;
+      }
+
+      .item-main{
+        display:grid;
+        gap:6px;
+      }
+
+      .item-note{
+        font-size:13px;
+      }
+
+    }
+  
+
+    /* v4: rebuild fall recess leaves so the pile is made from the same falling leaves */
+    .recess-week{
+      position:relative;
+      isolation:isolate;
+      background:#fff;
+    }
+
+    .recess-week .week-header{
+      position:relative;
+      z-index:4;
+      background:var(--soft);
+    }
+
+    .recess-week .day{
+      position:relative;
+      z-index:3;
+      background:transparent;
+    }
+
+    .recess-leaf-scene{
+      position:absolute;
+      left:0;
+      right:0;
+      top:65px;
+      bottom:0;
+      overflow:hidden;
+      pointer-events:none;
+      z-index:1;
+    }
+
+    .recess-leaf{
+      position:absolute;
+      z-index:1;
+      left:0;
+      top:0;
+      width:86px;
+      height:86px;
+      opacity:0;
+      transform-origin:50% 50%;
+      will-change:transform,opacity;
+      filter:saturate(1.03);
+    }
+
+    .recess-leaf svg{
+      display:block;
+      width:100%;
+      height:100%;
+      overflow:visible;
+    }
+
+    .recess-leaf .leaf-body{
+      fill:var(--leaf-fill, #f2c64d);
+    }
+
+    .recess-leaf .leaf-vein{
+      fill:none;
+      stroke:var(--leaf-vein, #8b4a27);
+      stroke-width:4.2;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+      opacity:.96;
+    }
+
+    .recess-leaf .leaf-shade{
+      fill:rgba(255,255,255,.12);
+    }
+
+    .recess-leaf.is-piled{
+      opacity:1;
+    }
+
+    .recess-leaf.is-blowing{
+      opacity:.98;
+    }
+
+    .recess-wind-line{
+      position:absolute;
+      z-index:2;
+      left:-240px;
+      width:220px;
+      height:3px;
+      border-radius:999px;
+      opacity:0;
+      background:linear-gradient(90deg, rgba(240,189,138,0), rgba(240,189,138,.85), rgba(240,189,138,0));
+      transform:translateX(0);
+    }
+
+    .wind-1{ top:34%; }
+    .wind-2{ top:54%; width:160px; }
+    .wind-3{ top:74%; width:190px; }
+
+    .recess-leaf-scene.is-blowing .recess-wind-line{
+      animation:recessWindSweep 1.7s ease-in-out infinite;
+    }
+
+    .recess-leaf-scene.is-blowing .wind-2{ animation-delay:.12s; }
+    .recess-leaf-scene.is-blowing .wind-3{ animation-delay:.24s; }
+
+    @keyframes recessWindSweep{
+      0%{ opacity:0; transform:translateX(0); }
+      16%{ opacity:.40; }
+      100%{ opacity:0; transform:translateX(1500px); }
+    }
+
+    @media(max-width:760px){
+      .recess-leaf-scene{ top:58px; }
+      .recess-leaf{ width:64px; height:64px; }
+      .wind-1{ top:38%; }
+      .wind-2{ top:60%; }
+      .wind-3{ top:79%; }
+    }
+
+
+
+    /* v5: masked gradient leaves that pile from actual fallen positions */
+    .recess-week{
+      position:relative;
+      isolation:isolate;
+      background:#fff;
+    }
+
+    .recess-week .week-header{
+      position:relative;
+      z-index:4;
+      background:var(--soft);
+    }
+
+    .recess-week .day{
+      position:relative;
+      z-index:3;
+      background:transparent;
+    }
+
+    .recess-leaf-scene{
+      position:absolute;
+      left:0;
+      right:0;
+      top:65px;
+      bottom:0;
+      overflow:hidden;
+      pointer-events:none;
+      z-index:1;
+    }
+
+    .recess-leaf{
+      position:absolute;
+      left:0;
+      top:0;
+      width:96px;
+      height:96px;
+      opacity:0;
+      z-index:1;
+      transform-origin:50% 50%;
+      will-change:transform,opacity;
+      filter:saturate(1.04);
+    }
+
+    .recess-leaf > span{
+      position:absolute;
+      inset:0;
+      display:block;
+      -webkit-mask-image:var(--leaf-mask);
+      mask-image:var(--leaf-mask);
+      -webkit-mask-repeat:no-repeat;
+      mask-repeat:no-repeat;
+      -webkit-mask-position:center;
+      mask-position:center;
+      -webkit-mask-size:contain;
+      mask-size:contain;
+    }
+
+    .recess-leaf .leaf-fill{
+      background:var(--leaf-gradient, linear-gradient(135deg,#f5d45e 0%, #e3a53a 100%));
+    }
+
+    .recess-leaf .leaf-sheen{
+      background:
+        radial-gradient(circle at 34% 26%, rgba(255,255,255,.24) 0%, rgba(255,255,255,.08) 24%, rgba(255,255,255,0) 48%),
+        linear-gradient(135deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.12) 22%, rgba(255,255,255,0) 44%);
+      opacity:.72;
+      mix-blend-mode:screen;
+    }
+
+    .recess-leaf .leaf-veins{
+      background:var(--leaf-vein-color, #8d4f2d);
+      opacity:.96;
+      -webkit-mask-image:var(--leaf-vein-mask);
+      mask-image:var(--leaf-vein-mask);
+      -webkit-mask-repeat:no-repeat;
+      mask-repeat:no-repeat;
+      -webkit-mask-position:center;
+      mask-position:center;
+      -webkit-mask-size:contain;
+      mask-size:contain;
+    }
+
+    .recess-leaf.is-blowing{ opacity:.98; }
+
+    .recess-wind-line{
+      position:absolute;
+      z-index:2;
+      left:-240px;
+      width:220px;
+      height:3px;
+      border-radius:999px;
+      opacity:0;
+      background:linear-gradient(90deg, rgba(240,189,138,0), rgba(240,189,138,.86), rgba(240,189,138,0));
+      transform:translateX(0);
+    }
+
+    .wind-1{ top:34%; }
+    .wind-2{ top:54%; width:160px; }
+    .wind-3{ top:74%; width:190px; }
+
+    .recess-leaf-scene.is-blowing .recess-wind-line{
+      animation:recessWindSweep 1.6s ease-in-out infinite;
+    }
+
+    .recess-leaf-scene.is-blowing .wind-2{ animation-delay:.12s; }
+    .recess-leaf-scene.is-blowing .wind-3{ animation-delay:.24s; }
+
+    @keyframes recessWindSweep{
+      0%{ opacity:0; transform:translateX(0); }
+      16%{ opacity:.42; }
+      100%{ opacity:0; transform:translateX(1500px); }
+    }
+
+    @media(max-width:760px){
+      .recess-leaf-scene{ top:58px; }
+      .recess-leaf{ width:70px; height:70px; }
+      .wind-1{ top:38%; }
+      .wind-2{ top:60%; }
+      .wind-3{ top:79%; }
+    }
+
+
+    /* v6: composed fall pile with a few live leaves and one playful gust */
+    .week-fall{
+      position:relative;
+      isolation:isolate;
+      overflow:hidden;
+      background:#fff;
+    }
+
+    .week-fall .week-header{
+      position:relative;
+      z-index:5;
+      background:var(--soft);
+    }
+
+    .week-fall .day{
+      position:relative;
+      z-index:4;
+      background:transparent;
+    }
+
+    .fall-scene{
+      position:absolute;
+      left:0;
+      right:0;
+      top:65px;
+      bottom:0;
+      z-index:1;
+      overflow:hidden;
+      pointer-events:none;
+    }
+
+    .fall-base-pile,
+    .fall-dynamic-layer{
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:0;
+      height:158px;
+    }
+
+    .fall-base-pile{z-index:1}
+    .fall-dynamic-layer{z-index:2}
+
+    .fall-base-ground{
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:0;
+      height:76px;
+      background:linear-gradient(180deg,rgba(255,255,255,0),rgba(242,228,207,.13) 48%,rgba(224,201,169,.16));
+    }
+
+    .fall-leaf{
+      --leaf-w:66px;
+      --leaf-h:54px;
+      --leaf-color-1:#f5cf58;
+      --leaf-color-2:#e59a36;
+      --leaf-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'><path d='M50 3C66 7 82 18 91 34C98 48 94 62 82 69C69 78 53 80 40 76C22 71 7 56 7 40C7 22 24 8 50 3Z' fill='black'/></svg>");
+      position:absolute;
+      width:var(--leaf-w);
+      height:var(--leaf-h);
+      transform-origin:50% 55%;
+      will-change:transform,opacity;
+    }
+
+    .fall-leaf-shape{
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(circle at 30% 24%,rgba(255,255,255,.24),transparent 38%),
+        linear-gradient(135deg,var(--leaf-color-1),var(--leaf-color-2));
+      -webkit-mask-image:var(--leaf-mask);
+      mask-image:var(--leaf-mask);
+      -webkit-mask-repeat:no-repeat;
+      mask-repeat:no-repeat;
+      -webkit-mask-position:center;
+      mask-position:center;
+      -webkit-mask-size:contain;
+      mask-size:contain;
+      filter:saturate(1.04);
+    }
+
+    .fall-leaf::before{
+      content:"";
+      position:absolute;
+      left:49%;
+      top:10%;
+      width:2.4px;
+      height:70%;
+      border-radius:999px;
+      background:rgba(116,61,24,.72);
+      transform:translateX(-50%) rotate(-6deg);
+      z-index:2;
+    }
+
+    .fall-leaf::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      z-index:2;
+      opacity:.86;
+      background:
+        linear-gradient(30deg,transparent 46%,rgba(116,61,24,.58) 47%,rgba(116,61,24,.58) 49%,transparent 50%) 32% 38%/30% 16% no-repeat,
+        linear-gradient(-34deg,transparent 46%,rgba(116,61,24,.58) 47%,rgba(116,61,24,.58) 49%,transparent 50%) 56% 38%/30% 16% no-repeat,
+        linear-gradient(30deg,transparent 46%,rgba(116,61,24,.52) 47%,rgba(116,61,24,.52) 49%,transparent 50%) 29% 56%/28% 16% no-repeat,
+        linear-gradient(-34deg,transparent 46%,rgba(116,61,24,.52) 47%,rgba(116,61,24,.52) 49%,transparent 50%) 58% 56%/28% 16% no-repeat;
+    }
+
+    .fall-leaf-shadow{
+      position:absolute;
+      left:8%;
+      right:8%;
+      bottom:-3px;
+      height:11px;
+      border-radius:50%;
+      background:radial-gradient(ellipse at center,rgba(0,0,0,.15),rgba(0,0,0,0) 72%);
+      filter:blur(1px);
+      opacity:.42;
+    }
+
+    .fall-leaf.base{opacity:.98}
+    .fall-leaf.falling{
+      animation-name:leafFall;
+      animation-timing-function:linear;
+      animation-fill-mode:forwards;
+    }
+    .fall-leaf.settled{opacity:1}
+    .fall-leaf.blow-away{
+      animation:leafBlowAway 1.28s cubic-bezier(.2,.72,.22,1) forwards;
+    }
+
+    .fall-wind{
+      position:absolute;
+      left:-170px;
+      bottom:76px;
+      width:210px;
+      height:3px;
+      border-radius:999px;
+      z-index:3;
+      opacity:0;
+      background:linear-gradient(90deg,rgba(255,255,255,0),rgba(214,168,104,.62),rgba(214,168,104,0));
+    }
+
+    .fall-wind::before,
+    .fall-wind::after{
+      content:"";
+      position:absolute;
+      left:-20px;
+      height:2px;
+      border-radius:999px;
+      background:linear-gradient(90deg,rgba(255,255,255,0),rgba(214,168,104,.48),rgba(214,168,104,0));
+    }
+
+    .fall-wind::before{top:-22px;width:160px}
+    .fall-wind::after{top:22px;width:190px}
+    .fall-wind.is-blowing{animation:fallWindSweep 1.35s ease-in-out forwards}
+
+    @keyframes leafFall{
+      0%{transform:translate3d(var(--start-x),-130px,0) rotate(var(--rot-start)) scale(var(--scale));opacity:0}
+      10%{opacity:1}
+      28%{transform:translate3d(calc(var(--start-x) + var(--drift-1)),18vh,0) rotate(calc(var(--rot-start) + 50deg)) scale(var(--scale))}
+      62%{transform:translate3d(calc(var(--start-x) + var(--drift-2)),52vh,0) rotate(calc(var(--rot-start) + 132deg)) scale(var(--scale))}
+      100%{transform:translate3d(var(--end-x),var(--end-y),0) rotate(var(--rot-end)) scale(var(--scale));opacity:1}
+    }
+
+    @keyframes leafBlowAway{
+      0%{transform:translate3d(0,0,0) rotate(var(--rot-end)) scale(var(--scale));opacity:1}
+      18%{transform:translate3d(22px,-10px,0) rotate(calc(var(--rot-end) + 24deg)) scale(var(--scale));opacity:1}
+      100%{transform:translate3d(calc(100vw + 220px),-120px,0) rotate(calc(var(--rot-end) + 320deg)) scale(calc(var(--scale) * .95));opacity:0}
+    }
+
+    @keyframes fallWindSweep{
+      0%{transform:translateX(0);opacity:0}
+      12%{opacity:.88}
+      100%{transform:translateX(calc(100vw + 280px));opacity:0}
+    }
+
+    @media(max-width:760px){
+      .fall-scene{top:58px}
+      .fall-base-pile,.fall-dynamic-layer{height:132px}
+      .fall-leaf{--leaf-w:54px;--leaf-h:44px}
+    }
+
+    @media(prefers-reduced-motion:reduce){
+      .fall-leaf.falling,.fall-leaf.blow-away,.fall-wind.is-blowing{animation:none!important}
+    }
+
+
+    /* v7: Fall Recess video scene */
+    .week-fall{
+      position:relative;
+      overflow:hidden;
+      background:#fff;
+    }
+
+    .week-fall .week-header{
+      position:relative;
+      z-index:2;
+      background:var(--soft);
+    }
+
+    .week-fall .day{
+      position:relative;
+      z-index:1;
+      background:#fff;
+    }
+
+    .fall-video-frame{
+      position:relative;
+      width:100%;
+      height:500px;
+      overflow:hidden;
+      background:#fff;
+    }
+
+    .fall-video-frame::before{
+      content:"";
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      height:72px;
+      z-index:2;
+      pointer-events:none;
+      background:linear-gradient(
+        to bottom,
+        #fff 0%,
+        rgba(255,255,255,.96) 14%,
+        rgba(255,255,255,.72) 42%,
+        rgba(255,255,255,0) 100%
+      );
+    }
+
+    .fall-video{
+      position:absolute;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      display:block;
+      object-fit:cover;
+      object-position:center center;
+      border:0;
+    }
+
+    @media(max-width:760px){
+      .fall-video-frame{
+        height:390px;
+      }
+
+      .fall-video{
+        height:100%;
+      }
+
+      .fall-video-frame::before{
+        height:56px;
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce){
+      .fall-video{
+        display:none;
+      }
+
+      .fall-video-frame{
+        height:90px;
+        background:
+          linear-gradient(
+            180deg,
+            #fff 0%,
+            #fff7eb 55%,
+            #f5d8ab 100%
+          );
+      }
+    }
+
+
+    .fall-video-still{
+      pointer-events:none;
+    }
+
+
+    .week-party{
+      position:relative;
+      overflow:hidden;
+      background:#fff;
+    }
+
+    .week-party .week-header{
+      position:relative;
+      z-index:2;
+      background:var(--soft);
+    }
+
+    .week-party .day{
+      position:relative;
+      z-index:1;
+      background:#fff;
+    }
+
+    .party-image-frame{
+      position:relative;
+      width:100%;
+      height:520px;
+      overflow:hidden;
+      background:#fff;
+    }
+
+    .party-image-frame::before{
+      content:"";
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      height:78px;
+      z-index:2;
+      pointer-events:none;
+      background:linear-gradient(
+        to bottom,
+        #fff 0%,
+        rgba(255,255,255,.96) 14%,
+        rgba(255,255,255,.74) 42%,
+        rgba(255,255,255,0) 100%
+      );
+    }
+
+    .party-image{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      display:block;
+      object-fit:cover;
+      object-position:center center;
+      border:0;
+      pointer-events:none;
+      user-select:none;
+    }
+
+    @media(max-width:760px){
+      .party-image-frame{
+        height:390px;
+      }
+
+      .party-image-frame::before{
+        height:56px;
+      }
+    }
+
+
+    .semester-overview{width:min(100%,var(--page));margin:0 auto 34px}
+    .overview-pills{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px 28px}
+    .this-week-button,.overview-event-pill{position:relative;height:48px;border:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font:inherit;font-size:14px;font-weight:750;white-space:nowrap}
+    .this-week-button{padding:0 22px;color:#222;background:var(--soft);cursor:pointer;transition:background .15s ease,transform .15s ease}
+    .this-week-button:hover{background:#eaeaea;transform:translateY(-1px)}
+    .this-week-button .module-calendar-icon{
+      width:22px;
+      height:22px;
+      color:inherit;
+      flex:0 0 auto;
+      display:block;
+    }
+
+    .this-week-button > span:not(.dark-tooltip){
+      color:inherit;
+    }
+    .dark-tooltip{position:absolute;left:50%;bottom:calc(100% + 12px);z-index:20;padding:10px 14px;border-radius:12px;background:#202020;color:#fff;font-size:12px;line-height:1;font-weight:700;box-shadow:0 8px 18px rgba(0,0,0,.18);opacity:0;pointer-events:none;transform:translate(-50%,6px);transition:opacity .15s ease,transform .15s ease}
+    .dark-tooltip::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#202020}
+    .this-week-button:hover .dark-tooltip,.this-week-button:focus-visible .dark-tooltip{opacity:1;transform:translate(-50%,0)}
+    .overview-event-pill{min-width:132px;padding:0 22px}
+    .overview-event-pill .event-icon{width:20px;height:20px}
+    .overview-count{position:absolute;top:-9px;right:-7px;min-width:28px;height:28px;padding:0 7px;border:2px solid #fff;border-radius:999px;display:grid;place-items:center;background:var(--date);color:#fff!important;font-size:12px;font-weight:800;box-shadow:none}
+    .overview-count.is-zero{background:#e9e9e9;color:#8d8d8d!important}
+    .semester-progress{margin-top:38px;padding:0 8px}
+    .semester-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .semester-progress-heading h2{margin:0;color:#222;font-size:16px;line-height:1.2;font-weight:800}
+    .semester-progress-heading span{color:#8a8a8a;font-size:13px;font-weight:600}
+    .semester-progress-track{height:13px;margin-top:14px;overflow:hidden;border-radius:999px;background:#ececec}
+    .semester-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:var(--date);transition:width .45s ease}
+    .semester-progress p{margin:12px 0 0;color:#9a9a9a;font-size:13px;line-height:1.35;font-weight:500}
+    .week-card{scroll-margin-top:24px}
+    @media(max-width:760px){
+      .semester-overview{margin-bottom:28px}
+      .overview-pills{justify-content:flex-start;gap:14px 16px}
+      .this-week-button,.overview-event-pill{height:44px;font-size:12px}
+      .this-week-button{width:100%}
+      .overview-event-pill{min-width:calc(33.333% - 11px);padding:0 14px}
+      .semester-progress{margin-top:30px;padding:0}
+      .semester-progress-heading{align-items:flex-start;flex-direction:column;gap:6px}
+    }
+
+</style>
+</head>
+
+<body>
+  <main class="schedule-page">
+
+    <header class="schedule-header">
+      <h1 class="schedule-title">Course Schedule</h1>
+      <p class="schedule-term">
+        Spring 2027 &nbsp;|&nbsp; Jan 26 – May 21<br>CAS 101 · Section 04<br>Tuesdays · 4:00–6:45 p.m. · In person
+      </p>
+    </header>
+
+
+    <section class="semester-overview" aria-label="Current week overview">
+      <div class="overview-pills">
+        <button class="this-week-button" id="thisWeekButton" type="button">
+          <svg class="module-calendar-icon" viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="4.25" y="5.75" width="23.5" height="22" rx="4.25"
+              fill="none" stroke="currentColor" stroke-width="2.25"/>
+            <path d="M10 3.75v5M22 3.75v5M4.5 11.25h23"
+              fill="none" stroke="currentColor" stroke-width="2.25"
+              stroke-linecap="round"/>
+            <rect x="8.25" y="14.75" width="3.25" height="3.25" rx=".65" fill="currentColor"/>
+            <rect x="14.4" y="14.75" width="3.25" height="3.25" rx=".65" fill="currentColor"/>
+            <rect x="20.5" y="14.75" width="3.25" height="3.25" rx=".65" fill="currentColor"/>
+            <rect x="8.25" y="21" width="3.25" height="3.25" rx=".65" fill="currentColor"/>
+            <rect x="14.4" y="21" width="3.25" height="3.25" rx=".65" fill="currentColor"/>
+            <rect x="20.5" y="21" width="3.25" height="3.25" rx=".65" fill="currentColor"/>
+          </svg>
+          <span id="thisWeekLabel">This Week: Week 1</span>
+          <span class="dark-tooltip" role="tooltip">Jump to this week</span>
+        </button>
+
+        <div class="overview-event-pill event-read">
+          <svg class="event-icon" viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M249.6 471.5C215.7 449.7 175.4 432 128 432H48c-26.5 0-48-21.5-48-48V80c0-26.5 21.5-48 48-48h80c52.4 0 99.7 17.7 137.6 47.5 13.2 10.4 22.4 26.2 22.4 43V448c0 20.4-22.5 32.5-38.4 23.5zM326.4 79.5C364.3 49.7 411.6 32 464 32h64c26.5 0 48 21.5 48 48V384c0 26.5-21.5 48-48 48H448c-47.4 0-87.7 17.7-121.6 39.5-15.9 9-38.4-3.1-38.4-23.5V122.5c0-16.8 9.2-32.6 22.4-43z"/></svg>
+          <span>Read</span><span class="overview-count" id="readCount">0</span>
+        </div>
+
+        <div class="overview-event-pill event-due">
+          <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM96 224c0-8.8 7.2-16 16-16H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zm16 48H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64H208c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/></svg>
+          <span>Due</span><span class="overview-count" id="dueCount">0</span>
+        </div>
+
+        <div class="overview-event-pill event-exam">
+          <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM89.4 325.4l112-112c12.5-12.5 32.8-12.5 45.3 0l24 24c12.5 12.5 12.5 32.8 0 45.3l-112 112-60.1 15c-12.8 3.2-24.4-8.4-21.2-21.2l12-48.1zM220 236 112.9 343.1l-6.3 25.3 25.3-6.3L239 255l-19-19z"/></svg>
+          <span>Exam</span><span class="overview-count" id="examCount">0</span>
+        </div>
+      </div>
+
+      <div class="semester-progress">
+        <div class="semester-progress-heading">
+          <h2>Semester Progress</h2>
+          <span id="semesterProgressMeta">Week 1 of 17</span>
+        </div>
+        <div class="semester-progress-track"><span id="semesterProgressFill"></span></div>
+        <p id="semesterProgressText">0% of the semester completed</p>
+      </div>
+    </section>
+
+    <div class="schedule-stack">
+
+      <section class="week-card" id="week-1" data-week="1" data-start-date="2027-01-24" data-end-date="2027-01-30"><header class="week-header"><h2 class="week-heading">Week 1 &nbsp;|&nbsp; Jan 24 – Jan 30</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Jan 26</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Welcome to CAS 101 + Chapter 1: Introduction to Child Development</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 1</p><p class="item-note">Read after the first class.</p></div><span class="event-pill event-read">
+                <svg class="event-icon" viewBox="0 0 576 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M249.6 471.5C215.7 449.7 175.4 432 128 432H48c-26.5 0-48-21.5-48-48V80c0-26.5 21.5-48 48-48h80c52.4 0 99.7 17.7 137.6 47.5 13.2 10.4 22.4 26.2 22.4 43V448c0 20.4-22.5 32.5-38.4 23.5zM326.4 79.5C364.3 49.7 411.6 32 464 32h64c26.5 0 48 21.5 48 48V384c0 26.5-21.5 48-48 48H448c-47.4 0-87.7 17.7-121.6 39.5-15.9 9-38.4-3.1-38.4-23.5V122.5c0-16.8 9.2-32.6 22.4-43z"/>
+</svg>
+                <span>Read</span>
+              </span></div></div></section><section class="day"><header class="day-heading"><h3 class="day-name">Fri</h3><p class="day-date">Jan 29</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Curiosity Journal 1</p><p class="item-note">Chapter 1 · Due 11:59 p.m.</p></div><span class="event-pill event-due">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM96 224c0-8.8 7.2-16 16-16H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zm16 48H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64H208c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/>
+</svg>
+                <span>Due</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-2" data-week="2" data-start-date="2027-01-31" data-end-date="2027-02-06"><header class="week-header"><h2 class="week-heading">Week 2 &nbsp;|&nbsp; Jan 31 – Feb 6</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Feb 2</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 2: Conception, Heredity, &amp; Prenatal Development</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 3: Birth &amp; the Newborn</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapters 2 &amp; 3</p><p class="item-note">Complete before class.</p></div><span class="event-pill event-read">
+                <svg class="event-icon" viewBox="0 0 576 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M249.6 471.5C215.7 449.7 175.4 432 128 432H48c-26.5 0-48-21.5-48-48V80c0-26.5 21.5-48 48-48h80c52.4 0 99.7 17.7 137.6 47.5 13.2 10.4 22.4 26.2 22.4 43V448c0 20.4-22.5 32.5-38.4 23.5zM326.4 79.5C364.3 49.7 411.6 32 464 32h64c26.5 0 48 21.5 48 48V384c0 26.5-21.5 48-48 48H448c-47.4 0-87.7 17.7-121.6 39.5-15.9 9-38.4-3.1-38.4-23.5V122.5c0-16.8 9.2-32.6 22.4-43z"/>
+</svg>
+                <span>Read</span>
+              </span></div></div></section><section class="day"><header class="day-heading"><h3 class="day-name">Fri</h3><p class="day-date">Feb 5</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Curiosity Journal 2</p><p class="item-note">Choose Chapter 2 or 3 · Due 11:59 p.m.</p></div><span class="event-pill event-due">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM96 224c0-8.8 7.2-16 16-16H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zm16 48H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64H208c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/>
+</svg>
+                <span>Due</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-3" data-week="3" data-start-date="2027-02-07" data-end-date="2027-02-13"><header class="week-header"><h2 class="week-heading">Week 3 &nbsp;|&nbsp; Feb 7 – Feb 13</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Feb 9</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Unit 1 Review: Introduction &amp; Prenatal Development</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Unit 1 Exam (Ch 1–3)</p><p class="item-note">In-person Canvas exam. Bring a laptop.</p></div><span class="event-pill event-exam">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM89.4 325.4l112-112c12.5-12.5 32.8-12.5 45.3 0l24 24c12.5 12.5 12.5 32.8 0 45.3l-112 112-60.1 15c-12.8 3.2-24.4-8.4-21.2-21.2l12-48.1zM220 236 112.9 343.1l-6.3 25.3 25.3-6.3L239 255l-19-19z"/>
+</svg>
+                <span>Exam</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-4" data-week="4" data-start-date="2027-02-14" data-end-date="2027-02-20"><header class="week-header"><h2 class="week-heading">Week 4 &nbsp;|&nbsp; Feb 14 – Feb 20</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Feb 16</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 4: Physical Development in Infancy &amp; Toddlerhood</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 5: Cognitive Development in Infancy &amp; Toddlerhood</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 6: Social &amp; Emotional Development in Infancy &amp; Toddlerhood</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapters 4–6</p><p class="item-note">Complete before class.</p></div><span class="event-pill event-read">
+                <svg class="event-icon" viewBox="0 0 576 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M249.6 471.5C215.7 449.7 175.4 432 128 432H48c-26.5 0-48-21.5-48-48V80c0-26.5 21.5-48 48-48h80c52.4 0 99.7 17.7 137.6 47.5 13.2 10.4 22.4 26.2 22.4 43V448c0 20.4-22.5 32.5-38.4 23.5zM326.4 79.5C364.3 49.7 411.6 32 464 32h64c26.5 0 48 21.5 48 48V384c0 26.5-21.5 48-48 48H448c-47.4 0-87.7 17.7-121.6 39.5-15.9 9-38.4-3.1-38.4-23.5V122.5c0-16.8 9.2-32.6 22.4-43z"/>
+</svg>
+                <span>Read</span>
+              </span></div></div></section><section class="day"><header class="day-heading"><h3 class="day-name">Fri</h3><p class="day-date">Feb 19</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Curiosity Journal 3</p><p class="item-note">Choose Chapter 4, 5 or 6 · Due 11:59 p.m.</p></div><span class="event-pill event-due">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM96 224c0-8.8 7.2-16 16-16H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zm16 48H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64H208c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/>
+</svg>
+                <span>Due</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-5" data-week="5" data-start-date="2027-02-21" data-end-date="2027-02-27"><header class="week-header"><h2 class="week-heading">Week 5 &nbsp;|&nbsp; Feb 21 – Feb 27</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Feb 23</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Unit 2 Review: Infancy &amp; Toddlerhood</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Unit 2 Exam (Ch 4–6)</p><p class="item-note">In-person Canvas exam. Bring a laptop.</p></div><span class="event-pill event-exam">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM89.4 325.4l112-112c12.5-12.5 32.8-12.5 45.3 0l24 24c12.5 12.5 12.5 32.8 0 45.3l-112 112-60.1 15c-12.8 3.2-24.4-8.4-21.2-21.2l12-48.1zM220 236 112.9 343.1l-6.3 25.3 25.3-6.3L239 255l-19-19z"/>
+</svg>
+                <span>Exam</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-6" data-week="6" data-start-date="2027-02-28" data-end-date="2027-03-06"><header class="week-header"><h2 class="week-heading">Week 6 &nbsp;|&nbsp; Feb 28 – Mar 6</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Mar 2</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Babies (2010) — Full documentary</p></div><span class="event-pill event-movie"><svg class="event-icon" viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M0 128C0 92.7 28.7 64 64 64H352c35.3 0 64 28.7 64 64V384c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V128zm464 80.2 87.5-50c10.7-6.1 24.5 1.6 24.5 14V339.8c0 12.3-13.8 20.1-24.5 14l-87.5-50V208.2z"/></svg><span>In-class Movie</span></span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Field Notes Worksheet</p><p class="item-note">Due at end of class.</p></div><span class="event-pill event-due">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM96 224c0-8.8 7.2-16 16-16H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zm16 48H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64H208c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/>
+</svg>
+                <span>Due</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-7" data-week="7" data-start-date="2027-03-07" data-end-date="2027-03-13"><header class="week-header"><h2 class="week-heading">Week 7 &nbsp;|&nbsp; Mar 7 – Mar 13</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Mar 9</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Writing Workshop 1: Development in the World Around Us</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Writing Workshop 1 Assignment</p><p class="item-note">Due at end of class.</p></div><span class="event-pill event-due">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM96 224c0-8.8 7.2-16 16-16H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zm16 48H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64H208c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/>
+</svg>
+                <span>Due</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-8" data-week="8" data-start-date="2027-03-14" data-end-date="2027-03-20"><header class="week-header"><h2 class="week-heading">Week 8 &nbsp;|&nbsp; Mar 14 – Mar 20</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Mar 16</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 7: Physical Development in Early Childhood</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 8: Cognitive Development in Early Childhood</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 9: Social &amp; Emotional Development in Early Childhood</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapters 7–9</p><p class="item-note">Complete before class.</p></div><span class="event-pill event-read">
+                <svg class="event-icon" viewBox="0 0 576 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M249.6 471.5C215.7 449.7 175.4 432 128 432H48c-26.5 0-48-21.5-48-48V80c0-26.5 21.5-48 48-48h80c52.4 0 99.7 17.7 137.6 47.5 13.2 10.4 22.4 26.2 22.4 43V448c0 20.4-22.5 32.5-38.4 23.5zM326.4 79.5C364.3 49.7 411.6 32 464 32h64c26.5 0 48 21.5 48 48V384c0 26.5-21.5 48-48 48H448c-47.4 0-87.7 17.7-121.6 39.5-15.9 9-38.4-3.1-38.4-23.5V122.5c0-16.8 9.2-32.6 22.4-43z"/>
+</svg>
+                <span>Read</span>
+              </span></div></div></section><section class="day"><header class="day-heading"><h3 class="day-name">Fri</h3><p class="day-date">Mar 19</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Curiosity Journal 4</p><p class="item-note">Choose Chapter 7, 8 or 9 · Due 11:59 p.m.</p></div><span class="event-pill event-due">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM96 224c0-8.8 7.2-16 16-16H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zm16 48H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64H208c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/>
+</svg>
+                <span>Due</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-9" data-week="9" data-start-date="2027-03-21" data-end-date="2027-03-27"><header class="week-header"><h2 class="week-heading">Week 9 &nbsp;|&nbsp; Mar 21 – Mar 27</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Mar 23</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Unit 3 Review: Early Childhood</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Unit 3 Exam (Ch 7–9)</p><p class="item-note">In-person Canvas exam. Bring a laptop.</p></div><span class="event-pill event-exam">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM89.4 325.4l112-112c12.5-12.5 32.8-12.5 45.3 0l24 24c12.5 12.5 12.5 32.8 0 45.3l-112 112-60.1 15c-12.8 3.2-24.4-8.4-21.2-21.2l12-48.1zM220 236 112.9 343.1l-6.3 25.3 25.3-6.3L239 255l-19-19z"/>
+</svg>
+                <span>Exam</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-10" data-week="10" data-start-date="2027-03-28" data-end-date="2027-04-03"><header class="week-header"><h2 class="week-heading">Week 10 &nbsp;|&nbsp; Mar 28 – Apr 3</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Mar 30</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">No Class — Spring Break</p></div></div></div></section></section>
+
+<section class="week-card" id="week-11" data-week="11" data-start-date="2027-04-04" data-end-date="2027-04-10"><header class="week-header"><h2 class="week-heading">Week 11 &nbsp;|&nbsp; Apr 4 – Apr 10</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Apr 6</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 10: Physical Development in Middle Childhood</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 11: Cognitive Development in Middle Childhood</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 12: Social &amp; Emotional Development in Middle Childhood</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapters 10–12</p><p class="item-note">Complete before class.</p></div><span class="event-pill event-read">
+                <svg class="event-icon" viewBox="0 0 576 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M249.6 471.5C215.7 449.7 175.4 432 128 432H48c-26.5 0-48-21.5-48-48V80c0-26.5 21.5-48 48-48h80c52.4 0 99.7 17.7 137.6 47.5 13.2 10.4 22.4 26.2 22.4 43V448c0 20.4-22.5 32.5-38.4 23.5zM326.4 79.5C364.3 49.7 411.6 32 464 32h64c26.5 0 48 21.5 48 48V384c0 26.5-21.5 48-48 48H448c-47.4 0-87.7 17.7-121.6 39.5-15.9 9-38.4-3.1-38.4-23.5V122.5c0-16.8 9.2-32.6 22.4-43z"/>
+</svg>
+                <span>Read</span>
+              </span></div></div></section><section class="day"><header class="day-heading"><h3 class="day-name">Fri</h3><p class="day-date">Apr 9</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Curiosity Journal 5</p><p class="item-note">Choose Chapter 10, 11 or 12 · Due 11:59 p.m.</p></div><span class="event-pill event-due">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM96 224c0-8.8 7.2-16 16-16H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zm16 48H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64H208c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/>
+</svg>
+                <span>Due</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-12" data-week="12" data-start-date="2027-04-11" data-end-date="2027-04-17"><header class="week-header"><h2 class="week-heading">Week 12 &nbsp;|&nbsp; Apr 11 – Apr 17</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Apr 13</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Unit 4 Review: Middle Childhood</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Unit 4 Exam (Ch 10–12)</p><p class="item-note">In-person Canvas exam. Bring a laptop.</p></div><span class="event-pill event-exam">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM89.4 325.4l112-112c12.5-12.5 32.8-12.5 45.3 0l24 24c12.5 12.5 12.5 32.8 0 45.3l-112 112-60.1 15c-12.8 3.2-24.4-8.4-21.2-21.2l12-48.1zM220 236 112.9 343.1l-6.3 25.3 25.3-6.3L239 255l-19-19z"/>
+</svg>
+                <span>Exam</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-13" data-week="13" data-start-date="2027-04-18" data-end-date="2027-04-24"><header class="week-header"><h2 class="week-heading">Week 13 &nbsp;|&nbsp; Apr 18 – Apr 24</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Apr 20</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Writing Workshop 2: A Letter to My Younger Self</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Writing Workshop 2 Assignment</p><p class="item-note">Due at end of class.</p></div><span class="event-pill event-due">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM96 224c0-8.8 7.2-16 16-16H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zm16 48H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64H208c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/>
+</svg>
+                <span>Due</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-14" data-week="14" data-start-date="2027-04-25" data-end-date="2027-05-01"><header class="week-header"><h2 class="week-heading">Week 14 &nbsp;|&nbsp; Apr 25 – May 1</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">Apr 27</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 13: Physical Development in Adolescence</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 14: Cognitive Development in Adolescence</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapter 15: Social &amp; Emotional Development in Adolescence</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Chapters 13–15</p><p class="item-note">Complete before class.</p></div><span class="event-pill event-read">
+                <svg class="event-icon" viewBox="0 0 576 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M249.6 471.5C215.7 449.7 175.4 432 128 432H48c-26.5 0-48-21.5-48-48V80c0-26.5 21.5-48 48-48h80c52.4 0 99.7 17.7 137.6 47.5 13.2 10.4 22.4 26.2 22.4 43V448c0 20.4-22.5 32.5-38.4 23.5zM326.4 79.5C364.3 49.7 411.6 32 464 32h64c26.5 0 48 21.5 48 48V384c0 26.5-21.5 48-48 48H448c-47.4 0-87.7 17.7-121.6 39.5-15.9 9-38.4-3.1-38.4-23.5V122.5c0-16.8 9.2-32.6 22.4-43z"/>
+</svg>
+                <span>Read</span>
+              </span></div></div></section><section class="day"><header class="day-heading"><h3 class="day-name">Fri</h3><p class="day-date">Apr 30</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Curiosity Journal 6</p><p class="item-note">Choose Chapter 13, 14 or 15 · Due 11:59 p.m.</p></div><span class="event-pill event-due">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM96 224c0-8.8 7.2-16 16-16H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zm16 48H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64H208c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/>
+</svg>
+                <span>Due</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-15" data-week="15" data-start-date="2027-05-02" data-end-date="2027-05-08"><header class="week-header"><h2 class="week-heading">Week 15 &nbsp;|&nbsp; May 2 – May 8</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">May 4</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Unit 5 Review: Adolescence</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div>
+<div class="schedule-item"><div class="item-main"><p class="item-title">Unit 5 Exam (Ch 13–15)</p><p class="item-note">In-person Canvas exam. Bring a laptop.</p></div><span class="event-pill event-exam">
+                <svg class="event-icon" viewBox="0 0 384 512" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M224 0H64C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H272c-26.5 0-48-21.5-48-48V0zM272 0V112h112L272 0zM89.4 325.4l112-112c12.5-12.5 32.8-12.5 45.3 0l24 24c12.5 12.5 12.5 32.8 0 45.3l-112 112-60.1 15c-12.8 3.2-24.4-8.4-21.2-21.2l12-48.1zM220 236 112.9 343.1l-6.3 25.3 25.3-6.3L239 255l-19-19z"/>
+</svg>
+                <span>Exam</span>
+              </span></div></div></section></section>
+
+<section class="week-card week-party" id="week-16" data-week="16" data-start-date="2027-05-09" data-end-date="2027-05-15"><header class="week-header"><h2 class="week-heading">Week 16 &nbsp;|&nbsp; May 9 – May 15</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Tue</h3><p class="day-date">May 11</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Semester Review — Jeopardy</p></div><span class="event-pill event-topic">
+                <svg class="event-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26A6.99 6.99 0 0 0 19 9c0-3.86-3.14-7-7-7z"/>
+</svg>
+                <span>Class Topic</span>
+              </span></div></div></section></section>
+
+<section class="week-card" id="week-17" data-week="17" data-start-date="2027-05-16" data-end-date="2027-05-22"><header class="week-header"><h2 class="week-heading">Week 17 &nbsp;|&nbsp; May 16 – May 22</h2></header><section class="day"><header class="day-heading"><h3 class="day-name">Finals</h3><p class="day-date">TBD</p></header><div class="day-items"><div class="schedule-item"><div class="item-main"><p class="item-title">Finals Week — TBD</p><p class="item-note">Date, time and activity to be confirmed.</p></div></div></div></section></section>
+
+    </div>
+  </main>
+
+<script>
+(function(){
+  const stillVideo = document.querySelector('.fall-video-still');
+  if(!stillVideo) return;
+
+  function freezeOnFirstFrame(){
+    try{
+      stillVideo.pause();
+      if(stillVideo.currentTime > 0.08 || stillVideo.currentTime === 0){
+        stillVideo.currentTime = 0.02;
+      }
+    }catch(e){}
+  }
+
+  stillVideo.addEventListener('loadedmetadata', function(){
+    try{
+      stillVideo.currentTime = 0.02;
+    }catch(e){}
+  });
+
+  stillVideo.addEventListener('seeked', freezeOnFirstFrame);
+  stillVideo.addEventListener('loadeddata', freezeOnFirstFrame);
+
+  // Nudge play->pause in case the browser requires it to paint a frame.
+  stillVideo.addEventListener('canplay', function(){
+    const playPromise = stillVideo.play();
+    if(playPromise && typeof playPromise.then === 'function'){
+      playPromise.then(() => {
+        freezeOnFirstFrame();
+      }).catch(() => {
+        freezeOnFirstFrame();
+      });
+    }else{
+      freezeOnFirstFrame();
+    }
+  }, { once:true });
+})();
+</script>
+
+
+<script>
+(function(){
+  const weeks=[{"week":1,"start":"2027-01-24","end":"2027-01-30","label":"Jan 24 – Jan 30"},{"week":2,"start":"2027-01-31","end":"2027-02-06","label":"Jan 31 – Feb 6"},{"week":3,"start":"2027-02-07","end":"2027-02-13","label":"Feb 7 – Feb 13"},{"week":4,"start":"2027-02-14","end":"2027-02-20","label":"Feb 14 – Feb 20"},{"week":5,"start":"2027-02-21","end":"2027-02-27","label":"Feb 21 – Feb 27"},{"week":6,"start":"2027-02-28","end":"2027-03-06","label":"Feb 28 – Mar 6"},{"week":7,"start":"2027-03-07","end":"2027-03-13","label":"Mar 7 – Mar 13"},{"week":8,"start":"2027-03-14","end":"2027-03-20","label":"Mar 14 – Mar 20"},{"week":9,"start":"2027-03-21","end":"2027-03-27","label":"Mar 21 – Mar 27"},{"week":10,"start":"2027-03-28","end":"2027-04-03","label":"Mar 28 – Apr 3"},{"week":11,"start":"2027-04-04","end":"2027-04-10","label":"Apr 4 – Apr 10"},{"week":12,"start":"2027-04-11","end":"2027-04-17","label":"Apr 11 – Apr 17"},{"week":13,"start":"2027-04-18","end":"2027-04-24","label":"Apr 18 – Apr 24"},{"week":14,"start":"2027-04-25","end":"2027-05-01","label":"Apr 25 – May 1"},{"week":15,"start":"2027-05-02","end":"2027-05-08","label":"May 2 – May 8"},{"week":16,"start":"2027-05-09","end":"2027-05-15","label":"May 9 – May 15"},{"week":17,"start":"2027-05-16","end":"2027-05-22","label":"May 16 – May 22"}];
+  const btn=document.getElementById('thisWeekButton');
+  const label=document.getElementById('thisWeekLabel');
+  const read=document.getElementById('readCount');
+  const due=document.getElementById('dueCount');
+  const exam=document.getElementById('examCount');
+  const fill=document.getElementById('semesterProgressFill');
+  const meta=document.getElementById('semesterProgressMeta');
+  const text=document.getElementById('semesterProgressText');
+  if(!btn||!label)return;
+
+  const parse=v=>{const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)};
+  const day=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+
+  function currentWeek(date){
+    const d=day(date), first=weeks[0], last=weeks[weeks.length-1];
+    if(d<parse(first.start))return first;
+    if(d>parse(last.end))return last;
+    return weeks.find(w=>d>=parse(w.start)&&d<=parse(w.end))||first;
+  }
+
+  function setCount(el,n){el.textContent=String(n);el.classList.toggle('is-zero',n===0)}
+
+  const now=new Date();
+  const cw=currentWeek(now);
+  const card=document.getElementById(`week-${cw.week}`);
+  const counts={
+    read:card?card.querySelectorAll('.event-read').length:0,
+    due:card?card.querySelectorAll('.event-due').length:0,
+    exam:card?card.querySelectorAll('.event-exam').length:0
+  };
+
+  const start=parse(weeks[0].start);
+  const end=parse(weeks[weeks.length-1].end); end.setHours(23,59,59,999);
+  let pct=0;
+  if(now>=end)pct=100;
+  else if(now>start)pct=Math.round(((now-start)/(end-start))*100);
+
+  label.textContent=`This Week: Week ${cw.week}`;
+  setCount(read,counts.read);setCount(due,counts.due);setCount(exam,counts.exam);
+  fill.style.width=`${pct}%`;
+  meta.textContent=`Week ${cw.week} of ${weeks.length}`;
+  text.textContent=`${pct}% of the semester completed`;
+
+  btn.addEventListener('click',()=>{
+    const target=document.getElementById(`week-${cw.week}`);
+    if(!target)return;
+    const top=target.getBoundingClientRect().top+window.scrollY-20;
+    window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
+    history.replaceState(null,'',`#week-${cw.week}`);
+  });
+})();
+</script>
+
+</body>
+</html>
