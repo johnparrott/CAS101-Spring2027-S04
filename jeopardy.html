@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="CAS 101 Spring 2027 semester review — Jeopardy! CAS 101 Edition."><title>CAS 101 | Semester Review — Jeopardy!</title><style>
+    :root {
+      --ink:#111111;
+      --body:#353535;
+      --muted:#7d7d7d;
+      --line:#dedede;
+      --soft:#f4f4f4;
+      --paper:#ffffff;
+      --page:820px;
+      --reading:720px;
+      --radius:12px;
+      --gold:#f5c94f;
+      --silver:#cfd7de;
+      --bronze:#e8a464;
+    }
+
+    * { box-sizing:border-box; }
+
+    html,body {
+      margin:0;
+      min-height:100%;
+      background:#fff;
+      color:var(--ink);
+      font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+
+    body { padding:72px 24px 96px; }
+
+    :focus-visible {
+      outline:2px solid var(--ink);
+      outline-offset:3px;
+    }
+
+    .assignment-page {
+      width:min(100%,var(--page));
+      margin:0 auto;
+    }
+
+    .assignment-header {
+      padding:0 48px 46px;
+      text-align:center;
+    }
+
+    .assignment-title {
+      margin:0;
+      font-size:clamp(38px,6vw,58px);
+      line-height:1.02;
+      letter-spacing:-.05em;
+      font-weight:800;
+    }
+
+    .card {
+      border:1px solid #cfcfcf;
+      border-radius:var(--radius);
+      overflow:hidden;
+      background:#fff;
+    }
+
+    .prompt-card {
+      min-height:318px;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .prompt-main {
+      position:relative;
+      min-height:318px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:48px 190px;
+      overflow:hidden;
+      background:#fff;
+      text-align:center;
+    }
+
+    .prompt-main h2 {
+      position:relative;
+      z-index:2;
+      max-width:430px;
+      margin:0;
+      font-size:32px;
+      line-height:1.08;
+      letter-spacing:-.035em;
+      font-weight:800;
+    }
+
+    .prompt-directive {
+      position:relative;
+      z-index:2;
+      max-width:410px;
+      margin:7px 0 0;
+      color:#555;
+      font-size:14px;
+      line-height:1.45;
+    }
+
+    .quick-facts {
+      display:flex;
+      flex-wrap:wrap;
+      gap:0;
+      position:relative;
+      z-index:2;
+      justify-content:center;
+      margin:22px 0 0;
+      padding:0;
+      list-style:none;
+    }
+
+    .quick-facts li {
+      display:flex;
+      align-items:center;
+      color:#666;
+      font-size:13px;
+      line-height:1.2;
+      font-weight:700;
+    }
+
+    .quick-facts li:not(:last-child)::after {
+      content:"|";
+      margin:0 10px;
+      color:#9a9a9a;
+      font-weight:500;
+    }
+
+    .letter-chute {
+      position:absolute;
+      z-index:1;
+      inset:0 auto 0 0;
+      width:158px;
+      overflow:hidden;
+      pointer-events:auto;
+      -webkit-mask-image:linear-gradient(to right,#000 72%,transparent 100%);
+      mask-image:linear-gradient(to right,#000 72%,transparent 100%);
+    }
+
+    .letter-chute.right {
+      left:auto;
+      right:0;
+      -webkit-mask-image:linear-gradient(to left,#000 72%,transparent 100%);
+      mask-image:linear-gradient(to left,#000 72%,transparent 100%);
+    }
+
+    .letter-board {
+      display:block;
+      width:100%;
+      height:100%;
+      cursor:grab;
+      touch-action:none;
+    }
+
+    .letter-board:active { cursor:grabbing; }
+
+    .card-footer {
+      grid-column:1/-1;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      min-height:48px;
+      padding:13px 18px;
+      border-top:1px solid #e1e1e1;
+      background:#f4f4f4;
+      color:#666;
+      font-size:13px;
+      font-weight:700;
+      text-align:center;
+    }
+
+    .card-footer-icon {
+      display:inline-block;
+      width:16px;
+      height:16px;
+      flex:0 0 16px;
+      background-color:currentColor;
+      -webkit-mask-image:url('https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/calendar-days.svg');
+      mask-image:url('https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/calendar-days.svg');
+      -webkit-mask-repeat:no-repeat;
+      mask-repeat:no-repeat;
+      -webkit-mask-position:center;
+      mask-position:center;
+      -webkit-mask-size:contain;
+      mask-size:contain;
+    }
+
+    .section {
+      max-width:var(--reading);
+      margin:58px auto 0;
+    }
+
+    .section-title {
+      margin:0 0 20px;
+      font-size:24px;
+      line-height:1.15;
+      letter-spacing:-.035em;
+      font-weight:800;
+    }
+
+    .body-copy {
+      color:var(--body);
+      font-size:16px;
+      line-height:1.68;
+    }
+
+    .body-copy p { margin:0 0 22px; }
+    .body-copy p:last-child { margin-bottom:0; }
+
+    .emphasis {
+      padding:23px 26px;
+      border:1px solid #d8d8d8;
+      border-radius:var(--radius);
+      background:transparent;
+      color:#272421;
+      font-weight:650;
+    }
+
+    .requirements {
+      margin:0;
+      padding-left:24px;
+      color:var(--body);
+      font-size:16px;
+      line-height:1.62;
+    }
+
+    .requirements li { padding-left:5px;margin-bottom:10px; }
+    .requirements li:last-child { margin-bottom:0; }
+    .requirements strong { color:var(--ink); }
+
+    .page-divider {
+      width:100%;
+      height:1px;
+      margin:62px 0 0;
+      background:#d7d4cf;
+    }
+
+    .rubric-section {
+      max-width:none;
+    }
+
+    .rubric-grid {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:22px;
+      align-items:start;
+    }
+
+    .rubric-column {
+      min-width:0;
+      padding:26px 22px 24px;
+      border:1px solid #d8d8d8;
+      border-radius:var(--radius);
+      background:#fff;
+      text-align:center;
+      transition:transform .22s ease,border-color .22s ease,background-color .32s ease;
+    }
+
+    .rubric-column:hover { border-color:#cfcfcf; }
+    .rubric-column.gold { --rubric-color:var(--gold); }
+    .rubric-column.silver { --rubric-color:var(--silver); }
+    .rubric-column.bronze { --rubric-color:var(--bronze); }
+
+    .medal {
+      position:relative;
+      width:92px;
+      height:92px;
+      margin:0 auto 14px;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      border-radius:50%;
+    }
+
+    .medal::after {
+      content:"";
+      position:absolute;
+      top:-20%;bottom:-20%;left:-65%;
+      width:38%;
+      transform:skewX(-20deg);
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 25%,rgba(255,255,255,.9) 50%,rgba(255,255,255,.16) 75%,transparent);
+      opacity:0;
+      pointer-events:none;
+    }
+
+    .rubric-column:hover .medal::after {
+      opacity:1;
+      animation:medalShimmer 2.1s ease-in-out infinite;
+    }
+
+    @keyframes medalShimmer {
+      0% { left:-65%; }
+      55%,100% { left:125%; }
+    }
+
+    .medal svg { width:100%;height:100%;overflow:visible; }
+
+    .rubric-column h3 { margin:0;font-size:20px;font-weight:800; }
+    .rubric-score { margin:5px 0 20px;color:#888;font-size:12px;font-weight:700; }
+
+    .rubric-list { margin:0;padding:0;list-style:none;text-align:left; }
+    .rubric-list li {
+      padding:14px 0;
+      border-top:1px solid #ececec;
+      color:#3f3f3f;
+      font-size:13px;
+      line-height:1.48;
+    }
+    .rubric-list strong { color:#111; }
+
+    .criterion-points {
+      position:relative;
+      overflow:hidden;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:25px;
+      margin-top:10px;
+      padding:0 10px;
+      border-radius:999px;
+      background:var(--rubric-color);
+      color:#111;
+      font-size:11px;
+      line-height:1;
+      font-weight:800;
+    }
+
+    .criterion-points::after {
+      content:"";
+      position:absolute;
+      top:-35%;bottom:-35%;left:-70%;
+      width:38%;
+      transform:skewX(-20deg);
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.18) 25%,rgba(255,255,255,.92) 50%,rgba(255,255,255,.18) 75%,transparent);
+      opacity:0;
+      pointer-events:none;
+    }
+
+    .rubric-column:hover .criterion-points::after {
+      opacity:1;
+      animation:pointPillShimmer 2.1s ease-in-out infinite;
+    }
+
+    @keyframes pointPillShimmer {
+      0% { left:-70%; }
+      55%,100% { left:135%; }
+    }
+
+    @media(max-width:760px) {
+      body { padding:42px 14px 64px; }
+      .assignment-header { padding:0 8px 36px; }
+      .assignment-title { font-size:clamp(39px,12vw,52px); }
+      .prompt-main { min-height:330px;padding:56px 92px; }
+      .prompt-main h2 { font-size:28px; }
+
+      .section { margin-top:48px; }
+      .page-divider { margin-top:52px; }
+      .rubric-grid { grid-template-columns:1fr; }
+    }
+
+    @media(max-width:430px) {
+      .assignment-title { font-size:40px; }
+      .prompt-main {
+        min-height:350px;
+        padding:54px 48px;
+      }
+      .letter-chute { width:112px;opacity:.72; }
+      .letter-chute.left { transform:translateX(-25px); }
+      .letter-chute.right { transform:translateX(25px); }
+      .quick-facts li { font-size:12px; }
+      .quick-facts li:not(:last-child)::after { margin:0 7px; }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after {
+        scroll-behavior:auto!important;
+        animation:none!important;
+        transition:none!important;
+      }
+      .letter-board { cursor:default; }
+    }
+
+    @media print {
+      body { padding:24px;background:#fff; }
+      .assignment-page { width:100%; }
+      .prompt-card { break-inside:avoid; }
+      .section,.page-divider { break-before:auto; }
+      .rubric-column { break-inside:avoid; }
+    }
+  
+.jeopardy-image{display:block;width:100%;height:auto;}
+</style></head><body><main class="assignment-page"><header class="assignment-header"><h1 class="assignment-title">Semester Review</h1></header><section class="card" aria-label="Jeopardy! CAS 101 Edition"><img class="jeopardy-image" src="assets/jeopardy-cas101.png" width="1448" height="1086" alt="Jeopardy! CAS 101 Edition — gold and white lettering against a deep blue star-filled background"><div class="card-footer"><span class="card-footer-icon" aria-hidden="true"></span><span>Tue &nbsp;|&nbsp; May 11 &nbsp;|&nbsp; In Class</span></div></section><section class="section" aria-labelledby="description-title"><h2 class="section-title" id="description-title">Semester Review</h2><div class="body-copy"><p>Let’s bring the semester together with a round of <strong>Jeopardy! — CAS 101 Edition.</strong> We’ll revisit ideas from across childhood and adolescence, make connections, and see what we’ve learned about thinking like developmentalists. Come ready to join in, try an answer, and learn from one another.</p></div></section></main></body></html>
